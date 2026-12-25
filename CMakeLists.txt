@@ -42,9 +42,9 @@ if (DEFINED ESP_PLATFORM)
   list(APPEND requires "esp32-camera")
 
   # Set include paths
-  set(includes $ENV{E_ROOT}/eosal)
-  list(APPEND includes $ENV{E_ROOT}/iocom)
-  list(APPEND includes $ENV{E_ROOT}/${E_PROJECT})
+  set(includes $ENV{E_ROOT}/${E_PROJECT})
+  # list(APPEND includes $ENV{E_ROOT}/iocom)
+  # list(APPEND includes $ENV{E_ROOT}/${E_PROJECT})
 
   # Register eosal as ESP-IDF component.
   idf_component_register(SRCS "${srcs}" 
