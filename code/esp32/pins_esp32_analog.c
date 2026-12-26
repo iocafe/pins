@@ -35,9 +35,12 @@
 */
 #include "pins.h"
 #ifdef OSAL_ESP32
+#include <soc/soc_caps.h> // Get target ESP32 capabilitied (like some have DAC, some not)
 #include "esp_adc/adc_oneshot.h"
-#include "driver/dac_oneshot.h"
 #include "hal/adc_types.h"
+#if SOC_DAC_SUPPORTED
+  #include "driver/dac_oneshot.h"
+#endif  
 
 #include "code/esp32/pins_esp32_analog.h"
 
@@ -113,31 +116,33 @@ OS_CONST os_uchar pin_adc_map[] =
 
 #define PIN_ADC_MAP_LEN (sizeof(pin_adc_map)/sizeof(os_uchar))
 
+#if SOC_DAC_SUPPORTED
 
-/* ********** DAC ********** */
-#define PIN_NRO_DAC_CHANNELS 2              /* Xtensa has 2 DAC channels */
-#define PIN_DAC_CH1_IX 0                    /* DAC channels 1 index */
-#define PIN_DAC_CH2_IX 1                    /* DAC channels 2 index */
+  /* ********** DAC ********** */
+  #define PIN_NRO_DAC_CHANNELS 2              /* Xtensa has 2 DAC channels */
+  #define PIN_DAC_CH1_IX 0                    /* DAC channels 1 index */
+  #define PIN_DAC_CH2_IX 1                    /* DAC channels 2 index */
 
-OS_CONST dac_oneshot_config_t pin_dac_channel_cfg[PIN_NRO_DAC_CHANNELS] 
+  OS_CONST dac_oneshot_config_t pin_dac_channel_cfg[PIN_NRO_DAC_CHANNELS] 
     = {{.chan_id = DAC_CHAN_0}, {.chan_id = DAC_CHAN_1}};
 
-static dac_oneshot_handle_t pin_dac_channel_handle[PIN_NRO_DAC_CHANNELS];
+  static dac_oneshot_handle_t pin_dac_channel_handle[PIN_NRO_DAC_CHANNELS];
 
-/* Define pinN number for DAC channel 1. This depends on ESP32 variant.
-  A specific IO pin is used for each of the two DAC channels. This pin number depends on ESP32
-  variant. DAC channel 1 is GPIO25 (ESP32) / GPIO17 (ESP32S2), DAC channel 2 is GPIO26 (ESP32)
-  / GPIO18 (ESP32S2)
- */
-#ifdef E_OSVER_esp32s2
-#define PIN_NUMBER_DAC_CHANNEL_1 17
-#define PIN_NUMBER_DAC_CHANNEL_2 18
-#endif
-#ifndef PIN_NUMBER_DAC_CHANNEL_1
-#define PIN_NUMBER_DAC_CHANNEL_1 25
-#define PIN_NUMBER_DAC_CHANNEL_2 26
-#endif
+  /* Define pinN number for DAC channel 1. This depends on ESP32 variant.
+    A specific IO pin is used for each of the two DAC channels. This pin number depends on ESP32
+    variant. DAC channel 1 is GPIO25 (ESP32) / GPIO17 (ESP32S2), DAC channel 2 is GPIO26 (ESP32)
+    / GPIO18 (ESP32S2)
+   */
+  #ifdef E_OSVER_esp32s2
+    #define PIN_NUMBER_DAC_CHANNEL_1 17
+    #define PIN_NUMBER_DAC_CHANNEL_2 18
+  #endif
+  #ifndef PIN_NUMBER_DAC_CHANNEL_1
+    #define PIN_NUMBER_DAC_CHANNEL_1 25
+    #define PIN_NUMBER_DAC_CHANNEL_2 26
+  #endif
 
+#endif
 
 /**
 ****************************************************************************************************
@@ -264,6 +269,7 @@ os_int OS_ISR_FUNC_ATTR pin_read_analog_input(
 void pin_setup_analog_output(
     const Pin *pin)
 {
+#if SOC_DAC_SUPPORTED
     esp_err_t rval;
     os_ushort ch_ix;
 
@@ -278,6 +284,7 @@ void pin_setup_analog_output(
 
     rval = dac_oneshot_new_channel(&pin_dac_channel_cfg[ch_ix], &pin_dac_channel_handle[ch_ix]);
     ESP_ERROR_CHECK(rval);
+#endif    
 }
 
 
@@ -298,6 +305,7 @@ void OS_ISR_FUNC_ATTR pin_write_analog_output(
     const Pin *pin,
     os_int x)
 {
+#if SOC_DAC_SUPPORTED
     esp_err_t rval;
     os_ushort ch_ix;
 
@@ -308,8 +316,9 @@ void OS_ISR_FUNC_ATTR pin_write_analog_output(
         default: return;
     }
 
-   rval = dac_oneshot_output_voltage(pin_dac_channel_handle[ch_ix], (uint8_t)x);
+   rval = dac_oneshot_output_code(pin_dac_channel_handle[ch_ix], (uint8_t)x);
    ESP_ERROR_CHECK(rval);
+#endif   
 }
 
 #endif

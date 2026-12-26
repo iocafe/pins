@@ -24,6 +24,7 @@
 #ifdef OSAL_ESP32
 #if PINS_IS_ESP32_CAMERA
 
+#include "driver/gpio.h"
 #include "esp_camera.h"
 #include "extensions/camera/esp32/pins_esp32_camera_pins.h"
 

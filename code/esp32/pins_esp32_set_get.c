@@ -17,13 +17,17 @@
 #include "pinsx.h"
 #ifdef OSAL_ESP32
 
+#include "driver/gpio.h"
 #include "code/esp32/pins_esp32_pwm.h"
 #include "code/esp32/pins_esp32_analog.h"
 
 // #include "driver/ledc.h"
 #include "esp_private/periph_ctrl.h"
-#include "driver/adc.h"
-#include "driver/dac.h"
+#include "esp_adc/adc_oneshot.h"
+//#include "esp_adc/adc_continuous.h"
+//#include "esp_adc/adc_cali.h.h"
+#include "driver/dac_oneshot.h"
+//#include "driver/dac_continuous.h"
 
 
 /**

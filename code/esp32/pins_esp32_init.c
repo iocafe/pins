@@ -40,7 +40,7 @@
 osalStatus pins_ll_initialize_lib(
     void)
 {
-    periph_module_enable(PERIPH_LEDC_MODULE);
+    // periph_module_enable(PERIPH_LEDC_MODULE);
 
     /* pekka 9.8.2020: This seems to be right one. We may get a warning when camera is started
        that grpio_isr_service is already installed. But ignoring that seems to be ok.

@@ -15,8 +15,15 @@
 */
 #include "pins.h"
 #ifdef OSAL_ESP32
+#include <soc/soc_caps.h> // Get target ESP32 capabilitied (like some have high speed LED mode, some low speed only)
 #include "driver/ledc.h"
 #include "code/esp32/pins_esp32_pwm.h"
+
+#if SOC_LEDC_SUPPORT_HS_MODE
+    #define OSAL_ESP32_LEDC_MODE LEDC_HIGH_SPEED_MODE
+#else
+    #define OSAL_ESP32_LEDC_MODE LEDC_LOW_SPEED_MODE
+#endif
 
 /**
 ****************************************************************************************************
@@ -69,7 +76,7 @@ void pin_pwm_setup(
     os_memclear(&ledc_timer, sizeof(ledc_timer));
     ledc_timer.duty_resolution = resolution_bits,
     ledc_timer.freq_hz = frequency_hz,
-    ledc_timer.speed_mode = LEDC_HIGH_SPEED_MODE;
+    ledc_timer.speed_mode = OSAL_ESP32_LEDC_MODE;
     ledc_timer.timer_num = timer_nr;  // 0 = LEDC_TIMER_0, ...
 
     /* I think needed for new esp-idf software ?
@@ -80,7 +87,7 @@ void pin_pwm_setup(
     channel_config.channel    = pin->bank; // LEDC_CHANNEL_0
     channel_config.duty       = initial_duty;
     channel_config.gpio_num   = pin->addr;
-    channel_config.speed_mode = LEDC_HIGH_SPEED_MODE;
+    channel_config.speed_mode = OSAL_ESP32_LEDC_MODE;
     channel_config.timer_sel  = timer_nr; // LEDC_TIMER_0
     channel_config.hpoint = hpoint;
     #if IDF_VERSION_MAJOR >= 4
@@ -108,8 +115,8 @@ void OS_ISR_FUNC_ATTR pin_pwm_set(
     const Pin *pin,
     os_int x)
 {
-    ledc_set_duty(LEDC_HIGH_SPEED_MODE, pin->bank, (uint32_t)x);
-    ledc_update_duty(LEDC_HIGH_SPEED_MODE, pin->bank);
+    ledc_set_duty(OSAL_ESP32_LEDC_MODE, pin->bank, (uint32_t)x);
+    ledc_update_duty(OSAL_ESP32_LEDC_MODE, pin->bank);
 }
 
 #endif
